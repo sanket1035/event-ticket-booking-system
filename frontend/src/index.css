@@ -41,3 +41,17 @@
 .ticket-divider::after {
   right: -30px;
 }
+
+@keyframes heroPan {
+  0%,
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(0, -1%, 0);
+  }
+}
+
+.hero-live-bg {
+  animation: heroPan 22s ease-in-out infinite;
+}

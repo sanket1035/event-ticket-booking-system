@@ -56,8 +56,10 @@ describe('EventsPage', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('TDD Engineering Summit')).toBeInTheDocument();
-    expect(screen.getByText('Acoustic Evening')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'TDD Engineering Summit' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Acoustic Evening' })).toBeInTheDocument();
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
   });
 
@@ -71,7 +73,7 @@ describe('EventsPage', () => {
       </MemoryRouter>,
     );
 
-    await screen.findByText('TDD Engineering Summit');
+    await screen.findByRole('heading', { name: 'TDD Engineering Summit' });
 
     await user.type(screen.getByLabelText(/event name/i), 'TDD');
     await user.type(screen.getByLabelText(/venue/i), 'Pune');
@@ -83,7 +85,7 @@ describe('EventsPage', () => {
       );
     });
 
-    expect(screen.getByText('TDD Engineering Summit')).toBeInTheDocument();
-    expect(screen.queryByText('Acoustic Evening')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'TDD Engineering Summit' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Acoustic Evening' })).not.toBeInTheDocument();
   });
 });
