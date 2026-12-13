@@ -1,8 +1,21 @@
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Role } from '@prisma/client';
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
+
+const seedEnvCandidates = [
+  path.resolve(process.cwd(), '.env.local'),
+  path.resolve(process.cwd(), '../.env.local'),
+  path.resolve(__dirname, '../../.env.local'),
+  path.resolve(__dirname, '../../../.env.local'),
+];
+const rootEnvLocal = seedEnvCandidates.find((p) => fs.existsSync(p));
+if (rootEnvLocal) {
+  dotenv.config({ path: rootEnvLocal, override: true });
+}
 
 const prisma = new PrismaClient();
 

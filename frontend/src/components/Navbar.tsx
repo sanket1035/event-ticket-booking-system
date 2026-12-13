@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calendar, LogOut, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
+import { ArrowUpRight, Calendar, LogIn, LogOut, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -59,16 +59,17 @@ export function Navbar() {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 border-l border-[#1C1C1E]/15 pl-3 sm:pl-4">
               <Link
                 to="/login"
-                className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1C1C1E] transition hover:bg-[#1C1C1E]/5"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1C1C1E] bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#1C1C1E] transition hover:bg-[#1C1C1E] hover:text-white"
               >
-                Login
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Login</span>
               </Link>
               <Link
                 to="/register"
-                className="inline-flex items-center gap-1 rounded-full bg-[#1C1C1E] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3B4BFF]"
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B4BFF] px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#1C1C1E]"
               >
                 <span>Register</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
