@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
+import { authRouter } from './modules/auth/auth.routes';
 import { NotFoundError } from './utils/errors';
 
 export function createApp() {
@@ -23,6 +24,8 @@ export function createApp() {
       service: 'event-ticket-booking-api',
     });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));
