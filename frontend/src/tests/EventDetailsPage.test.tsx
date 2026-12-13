@@ -46,6 +46,12 @@ describe('EventDetailsPage', () => {
 
     expect(await screen.findByText('Distributed Systems Live')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /sign in to book/i })).toBeInTheDocument();
+    expect(screen.getByText(/student id benefit/i)).toBeInTheDocument();
+    expect(screen.getByText(/group booking \(10\+ seats\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open in google maps/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('Bangalore%20Center'),
+    );
   });
 
   it('books tickets for authenticated users and updates remaining seats', async () => {

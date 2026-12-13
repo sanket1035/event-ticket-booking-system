@@ -14,7 +14,12 @@ import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../services/api';
 import { EventFilters, fetchEvents, searchEvents } from '../services/eventService';
 import { EventItem } from '../types';
-import { formatEventDate } from '../utils/formatters';
+import {
+  getEventCoverImage,
+  getGoogleMapsDirectionsUrl,
+  getPricingPsychology,
+} from '../utils/eventExtras';
+import { formatCurrency, formatEventDate } from '../utils/formatters';
 
 const INITIAL_FILTERS: EventFilters = {
   name: '',
@@ -100,10 +105,10 @@ export function EventsPage() {
               </span>
             </div>
 
-            <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            <h1 className="font-editorial text-5xl font-bold leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-7xl">
               Live Moments,
               <br />
-              Suspended in Time.
+              <span className="italic font-semibold text-[#E2D9FF]">Suspended in Time.</span>
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
@@ -147,12 +152,15 @@ export function EventsPage() {
               to={`/events/${featuredEvent.id}`}
               className="group w-full max-w-xs shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white/95 p-4 text-[#1C1C1E] shadow-2xl backdrop-blur transition hover:-translate-y-1"
             >
-              <div className="overflow-hidden rounded-xl">
+              <div className="relative overflow-hidden rounded-xl">
                 <img
-                  src="/hero-event.jpg"
+                  src={getEventCoverImage(featuredEvent)}
                   alt={featuredEvent.name}
-                  className="h-28 w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="h-32 w-full object-cover transition duration-300 group-hover:scale-105"
                 />
+                <span className="absolute right-2 top-2 rounded-full bg-[#1C1C1E]/85 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur">
+                  Early Bird {formatCurrency(featuredEvent.ticketPrice)}
+                </span>
               </div>
               <div className="mt-3 flex items-end justify-between gap-2">
                 <div>
@@ -163,12 +171,27 @@ export function EventsPage() {
                     {featuredEvent.name}
                   </p>
                   <p className="mt-1 flex items-center gap-1 text-[11px] text-[#1C1C1E]/65">
-                    <MapPin className="h-3 w-3 shrink-0" />
+                    <MapPin className="h-3 w-3 shrink-0 text-[#3B4BFF]" />
                     <span className="truncate">{featuredEvent.venue}</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#1C1C1E]/55">
-                    {formatEventDate(featuredEvent.eventDate)}
-                  </p>
+                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#1C1C1E]/55">
+                    <span>{formatEventDate(featuredEvent.eventDate)}</span>
+                    {getPricingPsychology(featuredEvent).standardPrice >
+                      Number(featuredEvent.ticketPrice) && (
+                      <span className="line-through opacity-75">
+                        {formatCurrency(getPricingPsychology(featuredEvent).standardPrice)}
+                      </span>
+                    )}
+                    <span
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.open(getGoogleMapsDirectionsUrl(featuredEvent.venue), '_blank');
+                      }}
+                      className="font-semibold text-[#3B4BFF] underline"
+                    >
+                      Map
+                    </span>
+                  </div>
                 </div>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C1C1E] text-white transition group-hover:bg-[#3B4BFF]">
                   <ArrowUpRight className="h-4 w-4" />
