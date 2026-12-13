@@ -90,9 +90,9 @@ export function EventsPage() {
           className="hero-live-bg absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Editorial Contrast Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/85 via-[#0B0D12]/55 to-[#0B0D12]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/70 via-transparent to-transparent" />
+        {/* Balanced Contrast Scrim so stage spotlights stay bright and visible */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/70 via-[#0B0D12]/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/55 via-transparent to-transparent" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between gap-10 px-4 py-16 sm:px-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-6">
@@ -105,10 +105,10 @@ export function EventsPage() {
               </span>
             </div>
 
-            <h1 className="font-editorial text-5xl font-bold leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-4xl font-bold uppercase leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-7xl">
               Live Moments,
               <br />
-              <span className="italic font-semibold text-[#E2D9FF]">Suspended in Time.</span>
+              <span className="text-[#D88CFF]">Suspended in Time.</span>
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">

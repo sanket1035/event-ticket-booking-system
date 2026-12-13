@@ -17,10 +17,11 @@ import {
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../services/api';
-import { bookTicketsRequest } from '../services/bookingService';
+import { bookTicketsRequest, OfferType } from '../services/bookingService';
 import { fetchEventById } from '../services/eventService';
 import { EventItem } from '../types';
 import {
+  calculateOfferCheckoutTotal,
   getEventCoverImage,
   getGoogleMapsDirectionsUrl,
   getGoogleMapsEmbedUrl,
@@ -35,6 +36,7 @@ export function EventDetailsPage() {
 
   const [event, setEvent] = useState<EventItem | null>(null);
   const [quantity, setQuantity] = useState('1');
+  const [selectedOffer, setSelectedOffer] = useState<OfferType>('EARLY_BIRD');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -65,6 +67,17 @@ export function EventDetailsPage() {
     };
   }, [id]);
 
+  const handleSelectOffer = (offer: OfferType) => {
+    setSelectedOffer(offer);
+    setError('');
+    if (offer === 'GROUP_10') {
+      const current = Number(quantity);
+      if (!Number.isInteger(current) || current < 10) {
+        setQuantity('10');
+      }
+    }
+  };
+
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!event) return;
@@ -75,12 +88,20 @@ export function EventDetailsPage() {
       return;
     }
 
+    if (selectedOffer === 'GROUP_10' && parsedQty < 10) {
+      setError('Group of 10 offer requires booking at least 10 tickets (pay for 8, get 2 free).');
+      return;
+    }
+
     setError('');
     setSuccessMessage('');
     setSubmitting(true);
 
     try {
-      const booking = await bookTicketsRequest(event.id, parsedQty);
+      const booking =
+        selectedOffer === 'EARLY_BIRD'
+          ? await bookTicketsRequest(event.id, parsedQty)
+          : await bookTicketsRequest(event.id, parsedQty, selectedOffer);
       setEvent((prev) =>
         prev ? { ...prev, availableSeats: prev.availableSeats - parsedQty } : prev,
       );
@@ -112,13 +133,15 @@ export function EventDetailsPage() {
   const soldOut = event.availableSeats === 0;
   const numericQty = Number(quantity);
   const validQty = Number.isInteger(numericQty) && numericQty > 0 ? numericQty : 0;
-  const previewTotal = Number(event.ticketPrice) * validQty;
   const pricing = getPricingPsychology(event);
-  const totalSavingsVsDoor =
-    pricing.standardPrice > pricing.activePrice
-      ? (pricing.standardPrice - pricing.activePrice) * validQty
-      : 0;
+  const checkoutCalc = calculateOfferCheckoutTotal(
+    pricing.activePrice,
+    validQty,
+    selectedOffer,
+  );
+  const doorAnchorTotal = pricing.standardPrice * validQty;
   const coverImage = getEventCoverImage(event);
+  const groupEligible = event.availableSeats >= 10;
 
   return (
     <div className="space-y-6">
@@ -134,15 +157,15 @@ export function EventDetailsPage() {
         <div className="space-y-6 lg:col-span-2">
           {/* Event Banner & Core Details */}
           <div className="overflow-hidden rounded-3xl border border-[#1C1C1E]/15 bg-white shadow-sm">
-            <div className="relative h-56 w-full sm:h-64">
+            <div className="relative h-64 w-full sm:h-80">
               <img src={coverImage} alt={event.name} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
               <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-white">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3B4BFF] px-3 py-1 text-xs font-semibold">
                   <Tag className="h-3.5 w-3.5" />
                   {event.category}
                 </span>
-                <span className="rounded-md bg-black/55 px-2.5 py-1 font-mono text-xs backdrop-blur">
+                <span className="rounded-md bg-black/60 px-2.5 py-1 font-mono text-xs backdrop-blur">
                   Code: {event.eventCode}
                 </span>
               </div>
@@ -190,76 +213,148 @@ export function EventDetailsPage() {
             </div>
           </div>
 
-          {/* Pricing Psychology & Offers Section */}
+          {/* Interactive Pricing Psychology & Selectable Offers */}
           <section className="rounded-3xl border border-[#1C1C1E]/15 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-xl font-bold uppercase text-[#1C1C1E]">
-                Ticket Tiers &amp; Special Perks
-              </h2>
+              <div>
+                <h2 className="font-display text-xl font-bold uppercase text-[#1C1C1E]">
+                  Ticket Tiers &amp; Special Offers
+                </h2>
+                <p className="mt-0.5 text-xs text-[#1C1C1E]/65">
+                  Click any offer below to apply it directly to your checkout pass.
+                </p>
+              </div>
               {pricing.savingsPercent > 0 && (
                 <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                  Save {pricing.savingsPercent}% vs Gate Price
+                  Save up to {pricing.savingsPercent}% Online
                 </span>
               )}
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border-2 border-[#3B4BFF] bg-[#3B4BFF]/5 p-4">
+              {/* Offer 1: Early Bird (for Engineering/Tech) or Standard Pass */}
+              <button
+                type="button"
+                onClick={() => handleSelectOffer('EARLY_BIRD')}
+                className={`rounded-2xl border-2 p-4 text-left transition ${
+                  selectedOffer === 'EARLY_BIRD'
+                    ? 'border-[#3B4BFF] bg-[#3B4BFF]/5 shadow-sm'
+                    : 'border-[#1C1C1E]/15 bg-[#FAF8F3] hover:border-[#3B4BFF]/50'
+                }`}
+              >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#3B4BFF]">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Early Bird Online
+                    {pricing.hasEarlyBird ? 'Early Bird Online' : 'Standard Ticket Pass'}
                   </span>
-                  <span className="rounded-full bg-[#3B4BFF] px-2 py-0.5 text-[10px] font-bold text-white">
-                    ACTIVE
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      selectedOffer === 'EARLY_BIRD'
+                        ? 'bg-[#3B4BFF] text-white'
+                        : 'bg-[#1C1C1E]/10 text-[#1C1C1E]/70'
+                    }`}
+                  >
+                    {selectedOffer === 'EARLY_BIRD' ? 'SELECTED' : 'APPLY'}
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-display text-2xl font-bold text-[#1C1C1E]">
                     {formatCurrency(pricing.activePrice)}
                   </span>
-                  {pricing.standardPrice > pricing.activePrice && (
-                    <span className="text-sm text-[#1C1C1E]/50 line-through">
+                  {pricing.hasEarlyBird && pricing.standardPrice > pricing.activePrice && (
+                    <span className="text-sm text-[#1C1C1E]/45 line-through">
                       {formatCurrency(pricing.standardPrice)}
                     </span>
                   )}
+                  <span className="text-xs text-[#1C1C1E]/60">/ ticket</span>
                 </div>
                 <p className="mt-1.5 text-xs text-[#1C1C1E]/70">
-                  Locked price guarantee when booked online before seats transition to last-minute
-                  gate pricing.
+                  {pricing.hasEarlyBird
+                    ? 'Lower than door price — locked online rate for standard bookings.'
+                    : 'Standard single-ticket entry pass for this live event.'}
                 </p>
-              </div>
+              </button>
 
-              <div className="rounded-2xl border border-[#1C1C1E]/15 bg-[#FAF8F3] p-4">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C1C1E]">
-                  <UsersRound className="h-3.5 w-3.5 text-[#3B4BFF]" />
-                  Group Booking (10+ Seats)
+              {/* Offer 2: Group of 10 (Pay for 8, Get 2 Free) */}
+              <button
+                type="button"
+                disabled={!groupEligible}
+                onClick={() => handleSelectOffer('GROUP_10')}
+                className={`rounded-2xl border-2 p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  selectedOffer === 'GROUP_10'
+                    ? 'border-[#3B4BFF] bg-[#3B4BFF]/5 shadow-sm'
+                    : 'border-[#1C1C1E]/15 bg-[#FAF8F3] hover:border-[#3B4BFF]/50'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C1C1E]">
+                    <UsersRound className="h-3.5 w-3.5 text-[#3B4BFF]" />
+                    Group Booking (10+ Seats)
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      selectedOffer === 'GROUP_10'
+                        ? 'bg-[#3B4BFF] text-white'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {selectedOffer === 'GROUP_10' ? 'SELECTED' : '2 FREE'}
+                  </span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-[#1C1C1E]">
-                  Reserved Team Row + Priority Check-In
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-display text-2xl font-bold text-[#1C1C1E]">
+                    {formatCurrency(pricing.group10Pay8Total)}
+                  </span>
+                  <span className="text-sm text-[#1C1C1E]/45 line-through">
+                    {formatCurrency(pricing.group10RegularTotal)}
+                  </span>
+                  <span className="text-xs text-[#1C1C1E]/60">/ 10 tickets</span>
+                </div>
+                <p className="mt-1.5 text-xs text-[#1C1C1E]/70">
+                  Pay for 8 tickets, get 2 tickets FREE per group of 10 — applied at checkout.
                 </p>
-                <p className="mt-1 text-xs text-[#1C1C1E]/70">
-                  Select 10+ tickets to unlock dedicated block seating and fast-track entry badges
-                  for your team or college cohort.
-                </p>
-              </div>
+              </button>
 
+              {/* Offer 3: Student ID 20% Off (Engineering & Tech) */}
               {pricing.isEngineeringEvent && (
-                <div className="rounded-2xl border border-[#D88CFF]/50 bg-[#D88CFF]/10 p-4 sm:col-span-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectOffer('STUDENT_ID')}
+                  className={`rounded-2xl border-2 p-4 text-left transition sm:col-span-2 ${
+                    selectedOffer === 'STUDENT_ID'
+                      ? 'border-[#3B4BFF] bg-[#D88CFF]/15 shadow-sm'
+                      : 'border-[#D88CFF]/50 bg-[#D88CFF]/10 hover:border-[#3B4BFF]'
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C1C1E]">
                       <GraduationCap className="h-4 w-4 text-[#3B4BFF]" />
-                      Student ID Benefit — Engineering &amp; Tech Pass
+                      Student ID Discount — 20% Off Every Ticket
                     </span>
-                    <span className="rounded-full bg-[#1C1C1E] px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                      VALID STUDENT ID AT VENUE
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        selectedOffer === 'STUDENT_ID'
+                          ? 'bg-[#3B4BFF] text-white'
+                          : 'bg-[#1C1C1E] text-white'
+                      }`}
+                    >
+                      {selectedOffer === 'STUDENT_ID' ? 'SELECTED · 20% OFF' : 'APPLY 20% OFF'}
                     </span>
                   </div>
+                  <div className="mt-2 flex items-baseline gap-2.5">
+                    <span className="font-display text-2xl font-bold text-[#1C1C1E]">
+                      {formatCurrency(pricing.studentUnitPrice)}
+                    </span>
+                    <span className="text-sm text-[#1C1C1E]/45 line-through">
+                      {formatCurrency(pricing.activePrice)}
+                    </span>
+                    <span className="text-xs text-[#1C1C1E]/65">/ student ticket</span>
+                  </div>
                   <p className="mt-1.5 text-xs text-[#1C1C1E]/75">
-                    Students presenting a valid college ID at check-in receive complimentary
-                    workshop lab access, swag kit, and priority Q&amp;A seating.
+                    Applicable directly at checkout. No ID upload needed in the app — just carry
+                    your valid current-year Student ID card for verification at event entry.
                   </p>
-                </div>
+                </button>
               )}
             </div>
           </section>
@@ -309,18 +404,37 @@ export function EventDetailsPage() {
                 {pricing.urgencyLabel}
               </span>
               <span className="mt-2 block text-xs uppercase tracking-wider text-white/60">
-                Early Bird Ticket Pass
+                {selectedOffer === 'GROUP_10'
+                  ? 'Group of 10 Pass (8+2)'
+                  : selectedOffer === 'STUDENT_ID'
+                    ? 'Student Pass (20% Off)'
+                    : pricing.hasEarlyBird
+                      ? 'Early Bird Ticket Pass'
+                      : 'Standard Ticket Pass'}
               </span>
             </div>
             <div className="text-right">
-              {pricing.standardPrice > pricing.activePrice && (
-                <span className="block text-sm text-white/45 line-through">
-                  {formatCurrency(pricing.standardPrice)}
-                </span>
+              {selectedOffer === 'STUDENT_ID' ? (
+                <>
+                  <span className="block text-sm text-white/45 line-through">
+                    {formatCurrency(pricing.activePrice)}
+                  </span>
+                  <span className="font-display text-3xl font-bold text-white">
+                    {formatCurrency(pricing.studentUnitPrice)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {pricing.hasEarlyBird && pricing.standardPrice > pricing.activePrice && (
+                    <span className="block text-sm text-white/45 line-through">
+                      {formatCurrency(pricing.standardPrice)}
+                    </span>
+                  )}
+                  <span className="font-display text-3xl font-bold text-white">
+                    {formatCurrency(event.ticketPrice)}
+                  </span>
+                </>
               )}
-              <span className="font-display text-3xl font-bold text-white">
-                {formatCurrency(event.ticketPrice)}
-              </span>
             </div>
           </div>
 
@@ -362,7 +476,9 @@ export function EventDetailsPage() {
             ) : !isAuthenticated ? (
               <div className="space-y-4 text-center">
                 <p className="text-sm text-white/70">
-                  Sign in to lock in your Early Bird pass before gate prices apply.
+                  {pricing.hasEarlyBird
+                    ? 'Sign in to lock in your Early Bird, Group, or Student pass at checkout.'
+                    : 'Sign in to reserve your Standard or Group of 10 pass at checkout.'}
                 </p>
                 <Link
                   to="/login"
@@ -376,6 +492,51 @@ export function EventDetailsPage() {
             ) : (
               <form onSubmit={handleBook} className="space-y-4">
                 <div>
+                  <span className="block text-[11px] font-medium uppercase tracking-wider text-white/60">
+                    Active Offer
+                  </span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectOffer('EARLY_BIRD')}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        selectedOffer === 'EARLY_BIRD'
+                          ? 'bg-[#3B4BFF] text-white'
+                          : 'bg-white/10 text-white/75 hover:bg-white/20'
+                      }`}
+                    >
+                      {pricing.hasEarlyBird ? 'Early Bird' : 'Standard'}
+                    </button>
+                    {groupEligible && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectOffer('GROUP_10')}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                          selectedOffer === 'GROUP_10'
+                            ? 'bg-[#3B4BFF] text-white'
+                            : 'bg-white/10 text-white/75 hover:bg-white/20'
+                        }`}
+                      >
+                        Group 10 (8+2)
+                      </button>
+                    )}
+                    {pricing.isEngineeringEvent && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectOffer('STUDENT_ID')}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                          selectedOffer === 'STUDENT_ID'
+                            ? 'bg-[#D88CFF] text-[#1C1C1E]'
+                            : 'bg-white/10 text-white/75 hover:bg-white/20'
+                        }`}
+                      >
+                        Student 20% Off
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
                   <label
                     htmlFor="booking-quantity"
                     className="block text-xs font-medium uppercase tracking-wider text-white/70"
@@ -385,7 +546,7 @@ export function EventDetailsPage() {
                   <input
                     id="booking-quantity"
                     type="number"
-                    min={1}
+                    min={selectedOffer === 'GROUP_10' ? 10 : 1}
                     max={event.availableSeats}
                     step={1}
                     required
@@ -393,9 +554,15 @@ export function EventDetailsPage() {
                     onChange={(e) => setQuantity(e.target.value)}
                     className="mt-1.5 w-full rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#D88CFF] focus:outline-none focus:ring-2 focus:ring-[#D88CFF]/30"
                   />
-                  {validQty >= 10 && (
+                  {selectedOffer === 'GROUP_10' && checkoutCalc.freeTickets > 0 && (
+                    <p className="mt-1.5 text-xs font-medium text-emerald-300">
+                      Paying for {validQty - checkoutCalc.freeTickets} tickets —{' '}
+                      {checkoutCalc.freeTickets} tickets FREE!
+                    </p>
+                  )}
+                  {selectedOffer === 'STUDENT_ID' && (
                     <p className="mt-1.5 text-xs font-medium text-[#D88CFF]">
-                      Group 10+ perk unlocked: Reserved team seating &amp; fast-track check-in!
+                      20% Student ID discount applied · Show valid student ID at venue entry.
                     </p>
                   )}
                 </div>
@@ -403,14 +570,36 @@ export function EventDetailsPage() {
                 <div className="space-y-1.5 rounded-xl bg-white/10 px-4 py-3 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-white/70">Total Amount</span>
-                    <span className="font-display text-lg font-bold text-white">
-                      {formatCurrency(previewTotal)}
-                    </span>
+                    <div className="text-right">
+                      {checkoutCalc.savings > 0 ? (
+                        <span className="mr-2 text-xs text-white/45 line-through">
+                          {formatCurrency(checkoutCalc.regularTotal)}
+                        </span>
+                      ) : (
+                        doorAnchorTotal > checkoutCalc.finalTotal && (
+                          <span className="mr-2 text-xs text-white/45 line-through">
+                            {formatCurrency(doorAnchorTotal)}
+                          </span>
+                        )
+                      )}
+                      <span className="font-display text-lg font-bold text-white">
+                        {formatCurrency(checkoutCalc.finalTotal)}
+                      </span>
+                    </div>
                   </div>
-                  {totalSavingsVsDoor > 0 && (
+                  {(checkoutCalc.savings > 0 || doorAnchorTotal > checkoutCalc.finalTotal) && (
                     <div className="flex items-center justify-between text-xs text-emerald-300">
-                      <span>Your Early Bird Savings</span>
-                      <span className="font-semibold">-{formatCurrency(totalSavingsVsDoor)}</span>
+                      <span>
+                        {checkoutCalc.savings > 0 ? 'Offer Discount Applied' : 'Early Bird Savings'}
+                      </span>
+                      <span className="font-semibold">
+                        -
+                        {formatCurrency(
+                          checkoutCalc.savings > 0
+                            ? checkoutCalc.savings
+                            : doorAnchorTotal - checkoutCalc.finalTotal,
+                        )}
+                      </span>
                     </div>
                   )}
                 </div>

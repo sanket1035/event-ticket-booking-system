@@ -8,8 +8,13 @@ export const bookTickets = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
     throw new UnauthorizedError();
   }
-  const { quantity } = req.body as BookTicketsInput;
-  const booking = await bookingsService.bookTickets(req.user.userId, req.params.id, quantity);
+  const { quantity, offerType } = req.body as BookTicketsInput;
+  const booking = await bookingsService.bookTickets(
+    req.user.userId,
+    req.params.id,
+    quantity,
+    offerType,
+  );
   res.status(201).json({ booking });
 });
 

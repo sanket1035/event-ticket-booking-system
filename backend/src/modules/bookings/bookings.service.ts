@@ -11,11 +11,32 @@ import {
   BookingWithEvent,
   bookingsRepository,
 } from './bookings.repository';
+import { OfferType } from './bookings.validation';
 
 const TRANSACTION_OPTIONS = {
   maxWait: 10000,
   timeout: 15000,
 };
+
+function isEngineeringOrTechEvent(category: string, name: string): boolean {
+  return /tech|engineer|workshop|summit|software|postgres|react|node/i.test(`${category} ${name}`);
+}
+
+function calculateTotalPrice(
+  unitPrice: Prisma.Decimal,
+  quantity: number,
+  offerType: OfferType,
+): Prisma.Decimal {
+  if (offerType === 'GROUP_10') {
+    const freeTickets = Math.floor(quantity / 10) * 2;
+    const payableTickets = quantity - freeTickets;
+    return unitPrice.mul(payableTickets).toDecimalPlaces(2);
+  }
+  if (offerType === 'STUDENT_ID') {
+    return unitPrice.mul(quantity).mul(new Prisma.Decimal('0.80')).toDecimalPlaces(2);
+  }
+  return unitPrice.mul(quantity).toDecimalPlaces(2);
+}
 
 export class BookingsService {
   constructor(private readonly repository: BookingsRepository = bookingsRepository) {}
@@ -24,7 +45,12 @@ export class BookingsService {
     userId: string,
     eventId: string,
     quantity: number,
+    offerType: OfferType = 'EARLY_BIRD',
   ): Promise<BookingWithEvent> {
+    if (offerType === 'GROUP_10' && quantity < 10) {
+      throw new BadRequestError('Group of 10 offer requires booking at least 10 tickets');
+    }
+
     return prisma.$transaction(async (tx) => {
       // Lock the event row for the duration of the transaction to prevent concurrent overselling
       await tx.$queryRaw`SELECT id FROM "events" WHERE id = ${eventId} FOR UPDATE`;
@@ -36,6 +62,12 @@ export class BookingsService {
 
       if (event.eventDate <= new Date()) {
         throw new BadRequestError('Cannot book tickets for a past event');
+      }
+
+      if (offerType === 'STUDENT_ID' && !isEngineeringOrTechEvent(event.category, event.name)) {
+        throw new BadRequestError(
+          'Student ID 20% discount is available only for engineering and technology events',
+        );
       }
 
       if (event.availableSeats < quantity) {
@@ -50,7 +82,7 @@ export class BookingsService {
       });
 
       const unitPrice = new Prisma.Decimal(event.ticketPrice);
-      const totalPrice = unitPrice.mul(quantity);
+      const totalPrice = calculateTotalPrice(unitPrice, quantity, offerType);
 
       return tx.booking.create({
         data: {

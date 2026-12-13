@@ -220,6 +220,85 @@ describe('Bookings & Cancellation API', () => {
       const totalBooked = confirmedBookings.reduce((sum, b) => sum + b.quantity, 0);
       expect(totalBooked).toBe(4);
     });
+
+    it('applies Group of 10 offer (pay for 8, get 2 free) and rejects quantities under 10', async () => {
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'GRP-10',
+          name: 'Craftsperson Engineering Summit',
+          description: '',
+          venue: 'Pune Hall',
+          category: 'Technology',
+          eventDate: futureDate(10),
+          ticketPrice: '1499.00',
+          totalSeats: 30,
+          availableSeats: 30,
+        },
+      });
+
+      const invalidGroup = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ quantity: 5, offerType: 'GROUP_10' });
+      expect(invalidGroup.status).toBe(400);
+
+      const okGroup = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ quantity: 10, offerType: 'GROUP_10' });
+
+      expect(okGroup.status).toBe(201);
+      expect(okGroup.body.booking.quantity).toBe(10);
+      expect(Number(okGroup.body.booking.totalPrice)).toBe(11992); // 8 * 1499 (2 free)
+
+      const updated = await prisma.event.findUnique({ where: { id: event.id } });
+      expect(updated?.availableSeats).toBe(20);
+    });
+
+    it('applies 20% Student ID discount on engineering/tech events and rejects on non-tech events', async () => {
+      const techEvent = await prisma.event.create({
+        data: {
+          eventCode: 'STU-TECH',
+          name: 'Craftsperson Engineering Summit',
+          description: '',
+          venue: 'Pune Hall',
+          category: 'Technology',
+          eventDate: futureDate(10),
+          ticketPrice: '1000.00',
+          totalSeats: 20,
+          availableSeats: 20,
+        },
+      });
+
+      const musicEvent = await prisma.event.create({
+        data: {
+          eventCode: 'STU-MUS',
+          name: 'Indie Night',
+          description: '',
+          venue: 'Arena',
+          category: 'Music',
+          eventDate: futureDate(10),
+          ticketPrice: '1000.00',
+          totalSeats: 20,
+          availableSeats: 20,
+        },
+      });
+
+      const techRes = await request(app)
+        .post(`/api/events/${techEvent.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ quantity: 2, offerType: 'STUDENT_ID' });
+
+      expect(techRes.status).toBe(201);
+      expect(Number(techRes.body.booking.totalPrice)).toBe(1600); // 20% off 2000
+
+      const musicRes = await request(app)
+        .post(`/api/events/${musicEvent.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ quantity: 1, offerType: 'STUDENT_ID' });
+
+      expect(musicRes.status).toBe(400);
+    });
   });
 
   describe('GET /api/bookings/me and POST /api/bookings/:id/cancel', () => {

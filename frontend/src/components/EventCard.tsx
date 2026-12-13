@@ -62,18 +62,18 @@ export function EventCard({ event }: EventCardProps) {
           )}
 
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {pricing.savingsPercent > 0 && !past && (
+            {pricing.hasEarlyBird && pricing.savingsPercent > 0 && !past && (
               <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
                 Save {pricing.savingsPercent}% Early Bird
               </span>
             )}
             <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/75">
-              Group 10+ Perk
+              Group 10 (Pay 8)
             </span>
             {pricing.isEngineeringEvent && (
               <span className="inline-flex items-center gap-1 rounded-md bg-[#D88CFF]/15 px-2 py-0.5 text-[11px] font-semibold text-[#D88CFF]">
                 <GraduationCap className="h-3 w-3" />
-                Student ID
+                Student 20% Off
               </span>
             )}
           </div>
@@ -117,13 +117,13 @@ export function EventCard({ event }: EventCardProps) {
         <div className="ticket-divider mt-5 flex items-center justify-between pt-4">
           <div>
             <span className="block text-[10px] uppercase tracking-wider text-white/50">
-              Early Bird Pass
+              {pricing.hasEarlyBird ? 'Early Bird Pass' : 'Ticket Pass'}
             </span>
             <div className="flex items-baseline gap-2">
               <span className="font-display text-xl font-bold text-white">
                 {formatCurrency(event.ticketPrice)}
               </span>
-              {pricing.standardPrice > pricing.activePrice && (
+              {pricing.hasEarlyBird && pricing.standardPrice > pricing.activePrice && (
                 <span className="text-xs text-white/45 line-through">
                   {formatCurrency(pricing.standardPrice)}
                 </span>

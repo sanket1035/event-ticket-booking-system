@@ -11,7 +11,7 @@ Enforces strict booking and inventory invariants end-to-end — row-locked Postg
 ![React](https://img.shields.io/badge/React-18%20%2B%20Tailwind-61DAFB?style=flat&logo=react&logoColor=black)
 ![Express](https://img.shields.io/badge/Express-REST%20API-000000?style=flat&logo=express&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%20ORM-4169E1?style=flat&logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-43%20passing%20(34%20BE%20%C2%B7%209%20FE)-2EA44F?style=flat)
+![Tests](https://img.shields.io/badge/Tests-46%20passing%20(36%20BE%20%C2%B7%2010%20FE)-2EA44F?style=flat)
 ![Coverage](https://img.shields.io/badge/Backend%20Coverage-92.4%25-10B981?style=flat)
 
 </div>
@@ -26,7 +26,7 @@ The application follows a 5-layer modular architecture with strict separation be
 Frontend (React + TypeScript + Tailwind CSS)
   ├── Pages: Events, EventDetails, MyBookings, Admin, Login, Register
   ├── State & Services: AuthContext, ProtectedRoute, typed API services
-  └── Tests: Vitest + React Testing Library (9 passing)
+  └── Tests: Vitest + React Testing Library (10 passing)
         │
         ▼  REST / JSON + JWT Bearer Auth
 API Layer (Express + TypeScript + Zod)
@@ -140,13 +140,13 @@ Seeded admin credentials (from `backend/.env.example`, customize in your `.env`)
 Detailed results are recorded in [docs/test-report.md](docs/test-report.md).
 
 ```bash
-# Backend (5 suites, 34 passing, 92.44% statement coverage)
+# Backend (5 suites, 36 passing, 92.44% statement coverage)
 cd backend
 npm run test:coverage
 npm run lint
 npm run build
 
-# Frontend (5 suites, 9 passing)
+# Frontend (5 suites, 10 passing)
 cd frontend
 npm test
 npm run lint
