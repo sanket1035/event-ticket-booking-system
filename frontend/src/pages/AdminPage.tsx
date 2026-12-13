@@ -152,8 +152,10 @@ export function AdminPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Admin Event Management</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="font-display text-3xl font-bold uppercase text-[#1C1C1E]">
+          Admin Event Management
+        </h1>
+        <p className="mt-1 text-sm text-[#1C1C1E]/65">
           Create events, update details, expand ticket capacity, and manage inventory.
         </p>
       </div>
@@ -161,21 +163,21 @@ export function AdminPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           {error}
         </div>
       )}
 
       {feedback && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {feedback}
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-[#1C1C1E]/15 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="font-display text-lg font-bold uppercase text-[#1C1C1E]">
             {editingId ? 'Edit Event' : 'Create New Event'}
           </h2>
           {editingId && (
@@ -185,7 +187,7 @@ export function AdminPage() {
                 setEditingId(null);
                 setForm(EMPTY_FORM);
               }}
-              className="text-sm font-medium text-slate-600 hover:underline"
+              className="text-sm font-semibold text-[#3B4BFF] hover:underline"
             >
               Cancel Edit
             </button>
@@ -194,7 +196,7 @@ export function AdminPage() {
 
         <form onSubmit={handleFormSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label htmlFor="admin-code" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-code" className="block text-xs font-medium text-[#1C1C1E]/70">
               Event Code
             </label>
             <input
@@ -204,12 +206,12 @@ export function AdminPage() {
               value={form.eventCode}
               onChange={(e) => setForm((f) => ({ ...f, eventCode: e.target.value }))}
               placeholder="EVT-2027-01"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-name" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-name" className="block text-xs font-medium text-[#1C1C1E]/70">
               Event Name
             </label>
             <input
@@ -219,12 +221,12 @@ export function AdminPage() {
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               placeholder="Tech Summit"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-venue" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-venue" className="block text-xs font-medium text-[#1C1C1E]/70">
               Venue
             </label>
             <input
@@ -234,12 +236,15 @@ export function AdminPage() {
               value={form.venue}
               onChange={(e) => setForm((f) => ({ ...f, venue: e.target.value }))}
               placeholder="Pune Hall"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-category" className="block text-xs font-medium text-slate-600">
+            <label
+              htmlFor="admin-category"
+              className="block text-xs font-medium text-[#1C1C1E]/70"
+            >
               Category
             </label>
             <input
@@ -249,12 +254,12 @@ export function AdminPage() {
               value={form.category}
               onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
               placeholder="Technology"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-date" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-date" className="block text-xs font-medium text-[#1C1C1E]/70">
               Event Date
             </label>
             <input
@@ -263,12 +268,12 @@ export function AdminPage() {
               required
               value={form.eventDate}
               onChange={(e) => setForm((f) => ({ ...f, eventDate: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-price" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-price" className="block text-xs font-medium text-[#1C1C1E]/70">
               Ticket Price
             </label>
             <input
@@ -280,12 +285,12 @@ export function AdminPage() {
               value={form.ticketPrice}
               onChange={(e) => setForm((f) => ({ ...f, ticketPrice: e.target.value }))}
               placeholder="500"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-seats" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-seats" className="block text-xs font-medium text-[#1C1C1E]/70">
               Total Seats
             </label>
             <input
@@ -297,12 +302,12 @@ export function AdminPage() {
               value={form.totalSeats}
               onChange={(e) => setForm((f) => ({ ...f, totalSeats: e.target.value }))}
               placeholder="100"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div className="sm:col-span-2 lg:col-span-4">
-            <label htmlFor="admin-desc" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="admin-desc" className="block text-xs font-medium text-[#1C1C1E]/70">
               Description
             </label>
             <textarea
@@ -311,7 +316,7 @@ export function AdminPage() {
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               placeholder="Describe the event..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#1C1C1E]/20 bg-[#FAF8F3]/60 px-3 py-2 text-sm focus:border-[#3B4BFF] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -319,7 +324,7 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#1C1C1E] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B4BFF] disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
               {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Event'}
@@ -328,17 +333,19 @@ export function AdminPage() {
         </form>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">Managed Events</h2>
+      <section className="rounded-2xl border border-[#1C1C1E]/15 bg-white p-6 shadow-sm">
+        <h2 className="font-display mb-4 text-lg font-bold uppercase text-[#1C1C1E]">
+          Managed Events
+        </h2>
 
         {loading ? (
-          <p className="py-8 text-center text-sm text-slate-500">Loading events...</p>
+          <p className="py-8 text-center text-sm text-[#1C1C1E]/60">Loading events...</p>
         ) : events.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">No events created yet.</p>
+          <p className="py-8 text-center text-sm text-[#1C1C1E]/60">No events created yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="border-b border-[#1C1C1E]/15 text-xs uppercase text-[#1C1C1E]/55">
                 <tr>
                   <th className="py-3 pr-4">Code</th>
                   <th className="py-3 pr-4">Event</th>
@@ -349,23 +356,23 @@ export function AdminPage() {
                   <th className="py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#1C1C1E]/10">
                 {events.map((event) => (
                   <tr key={event.id}>
-                    <td className="py-3 pr-4 font-mono text-xs text-slate-600">
+                    <td className="py-3 pr-4 font-mono text-xs text-[#1C1C1E]/70">
                       {event.eventCode}
                     </td>
                     <td className="py-3 pr-4">
-                      <p className="font-medium text-slate-900">{event.name}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-semibold text-[#1C1C1E]">{event.name}</p>
+                      <p className="text-xs text-[#1C1C1E]/60">
                         {event.venue} · {event.category}
                       </p>
                     </td>
-                    <td className="py-3 pr-4 text-xs text-slate-600">
+                    <td className="py-3 pr-4 text-xs text-[#1C1C1E]/70">
                       {formatEventDate(event.eventDate)}
                     </td>
-                    <td className="py-3 pr-4 font-medium">{formatCurrency(event.ticketPrice)}</td>
-                    <td className="py-3 pr-4 font-medium">
+                    <td className="py-3 pr-4 font-semibold">{formatCurrency(event.ticketPrice)}</td>
+                    <td className="py-3 pr-4 font-semibold">
                       {event.availableSeats} / {event.totalSeats}
                     </td>
                     <td className="py-3 pr-4">
@@ -380,12 +387,12 @@ export function AdminPage() {
                             setSeatInputs((prev) => ({ ...prev, [event.id]: e.target.value }))
                           }
                           placeholder="+Seats"
-                          className="w-20 rounded-md border border-slate-300 px-2 py-1 text-xs"
+                          className="w-20 rounded-lg border border-[#1C1C1E]/20 bg-[#FAF8F3] px-2 py-1 text-xs"
                         />
                         <button
                           type="button"
                           onClick={() => handleAddSeats(event.id)}
-                          className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                          className="rounded-full bg-[#1C1C1E] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#3B4BFF]"
                         >
                           Add Seats
                         </button>
@@ -396,7 +403,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => handleStartEdit(event)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#1C1C1E]/20 px-3 py-1 text-xs font-medium text-[#1C1C1E] hover:bg-[#1C1C1E]/5"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -404,7 +411,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(event.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 px-3 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
