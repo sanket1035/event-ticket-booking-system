@@ -38,6 +38,23 @@ function calculateTotalPrice(
   return unitPrice.mul(quantity).toDecimalPlaces(2);
 }
 
+function calculateRefundBreakdown(
+  totalPrice: Prisma.Decimal,
+  eventDate: Date,
+  now: Date,
+): { refundAmount: Prisma.Decimal; cancellationFee: Prisma.Decimal } {
+  const hoursUntilEvent = (eventDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+  let refundRate = 0.8;
+  if (hoursUntilEvent <= 24) {
+    refundRate = 0.3;
+  } else if (hoursUntilEvent <= 72) {
+    refundRate = 0.5;
+  }
+  const refundAmount = totalPrice.mul(new Prisma.Decimal(refundRate)).toDecimalPlaces(2);
+  const cancellationFee = totalPrice.sub(refundAmount).toDecimalPlaces(2);
+  return { refundAmount, cancellationFee };
+}
+
 export class BookingsService {
   constructor(private readonly repository: BookingsRepository = bookingsRepository) {}
 
@@ -124,9 +141,16 @@ export class BookingsService {
         throw new ConflictError('Booking has already been cancelled');
       }
 
-      if (booking.event.eventDate <= new Date()) {
+      const now = new Date();
+      if (booking.event.eventDate <= now) {
         throw new BadRequestError('Cannot cancel booking after the event has started');
       }
+
+      const { refundAmount, cancellationFee } = calculateRefundBreakdown(
+        new Prisma.Decimal(booking.totalPrice),
+        booking.event.eventDate,
+        now,
+      );
 
       await tx.$queryRaw`SELECT id FROM "events" WHERE id = ${booking.eventId} FOR UPDATE`;
 
@@ -135,11 +159,18 @@ export class BookingsService {
         data: { availableSeats: { increment: booking.quantity } },
       });
 
+      await tx.user.update({
+        where: { id: userId },
+        data: { walletBalance: { increment: refundAmount } },
+      });
+
       return tx.booking.update({
         where: { id: bookingId },
         data: {
           status: BookingStatus.CANCELLED,
-          cancelledAt: new Date(),
+          cancelledAt: now,
+          refundAmount,
+          cancellationFee,
         },
         include: { event: true },
       });

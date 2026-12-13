@@ -7,6 +7,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  walletBalance?: string | number;
   createdAt?: string;
 }
 
@@ -37,6 +38,8 @@ export interface BookingItem {
   quantity: number;
   unitPrice: string | number;
   totalPrice: string | number;
+  refundAmount?: string | number;
+  cancellationFee?: string | number;
   status: BookingStatus;
   bookedAt: string;
   cancelledAt: string | null;

@@ -38,13 +38,13 @@ describe('Auth Pages & Route Protection', () => {
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<div>Events Home</div>} />
+            <Route path="/events" element={<div>Events Home</div>} />
           </Routes>
         </AuthProvider>
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText(/email/i), 'sanket@test.com');
+    await user.type(screen.getByLabelText(/email or username/i), 'sanket@test.com');
     await user.type(screen.getByLabelText(/password/i), 'wrongpass');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
@@ -55,6 +55,21 @@ describe('Auth Pages & Route Protection', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(await screen.findByText('Events Home')).toBeInTheDocument();
+  });
+
+  it('fills demo123 and pass@123 when clicking Use Demo button', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /use demo/i }));
+    expect(screen.getByLabelText(/email or username/i)).toHaveValue('demo123');
+    expect(screen.getByLabelText(/password/i)).toHaveValue('pass@123');
   });
 
   it('registers a new user and redirects to home', async () => {

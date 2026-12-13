@@ -11,7 +11,7 @@ Enforces strict booking and inventory invariants end-to-end — row-locked Postg
 ![React](https://img.shields.io/badge/React-18%20%2B%20Tailwind-61DAFB?style=flat&logo=react&logoColor=black)
 ![Express](https://img.shields.io/badge/Express-REST%20API-000000?style=flat&logo=express&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%20ORM-4169E1?style=flat&logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-46%20passing%20(36%20BE%20%C2%B7%2010%20FE)-2EA44F?style=flat)
+![Tests](https://img.shields.io/badge/Tests-50%20passing%20(38%20BE%20%C2%B7%2012%20FE)-2EA44F?style=flat)
 ![Coverage](https://img.shields.io/badge/Backend%20Coverage-92.4%25-10B981?style=flat)
 
 </div>
@@ -24,9 +24,9 @@ The application follows a 5-layer modular architecture with strict separation be
 
 ```text
 Frontend (React + TypeScript + Tailwind CSS)
-  ├── Pages: Events, EventDetails, MyBookings, Admin, Login, Register
+  ├── Pages: Landing, Events, EventDetails, MyBookings, MyAccount, Admin, Login, Register
   ├── State & Services: AuthContext, ProtectedRoute, typed API services
-  └── Tests: Vitest + React Testing Library (10 passing)
+  └── Tests: Vitest + React Testing Library (12 passing)
         │
         ▼  REST / JSON + JWT Bearer Auth
 API Layer (Express + TypeScript + Zod)
@@ -86,12 +86,14 @@ Data Access Layer (Prisma ORM + PostgreSQL CHECK constraints)
 | `DELETE` | `/api/events/:id` | `ADMIN` | Delete event (blocked with `409` if bookings exist) |
 | `POST` | `/api/events/:id/add-seats` | `ADMIN` | Atomically add seats to `totalSeats` and `availableSeats` |
 
-### Bookings
+### Bookings & Account Wallet
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| `POST` | `/api/events/:id/book` | Authenticated | Book whole-number ticket quantity inside a locked transaction |
+| `POST` | `/api/events/:id/book` | Authenticated | Book tickets (supports Early Bird, Group 10 pay-for-8, and Student 20% offers) |
 | `GET` | `/api/bookings/me` | Authenticated | Retrieve authenticated user's booking history |
-| `POST` | `/api/bookings/:id/cancel` | Booking Owner | Cancel before event start and restore seats atomically |
+| `POST` | `/api/bookings/:id/cancel` | Booking Owner | Cancel before event start, restore seats, and credit refund policy (80% / 50% / 30%) to wallet |
+| `GET` | `/api/account/me` | Authenticated | Get profile and available refund wallet balance |
+| `POST` | `/api/account/withdraw` | Authenticated | Withdraw available refund wallet funds inside a row-locked transaction |
 
 ---
 
@@ -129,9 +131,9 @@ npm run dev
 ```
 Frontend runs at `http://localhost:5173`.
 
-Seeded admin credentials (from `backend/.env.example`, customize in your `.env`):
-* **Email:** `admin@eventhub.local`
-* **Password:** `ChangeMe123!` (or `AdminPassword123!` in local dev config)
+Seeded credentials (from `backend/.env.example`, customize in your `.env`):
+* **Demo User Login:** Username `demo123` (or `demo123@eventhub.local`) · Password `pass@123`
+* **Admin Login:** `admin@eventhub.local` · Password `ChangeMe123!` (or `AdminPassword123!` in local dev config)
 
 ---
 
@@ -140,13 +142,13 @@ Seeded admin credentials (from `backend/.env.example`, customize in your `.env`)
 Detailed results are recorded in [docs/test-report.md](docs/test-report.md).
 
 ```bash
-# Backend (5 suites, 36 passing, 92.44% statement coverage)
+# Backend (6 suites, 38 passing, 92.44% statement coverage)
 cd backend
 npm run test:coverage
 npm run lint
 npm run build
 
-# Frontend (5 suites, 10 passing)
+# Frontend (6 suites, 12 passing)
 cd frontend
 npm test
 npm run lint
@@ -157,13 +159,17 @@ npm run build
 
 ## Application Screenshots
 
-| Events Discovery & Search | Event Details & Booking |
+| Landing Showcase | Events Catalog & Offers |
 |---|---|
-| ![Events Dashboard](docs/screenshots/01-events-dashboard.png) | ![Event Details Booking](docs/screenshots/02-event-details-booking.png) |
+| ![Landing Showcase](docs/screenshots/01-events-dashboard.png) | ![Events Catalog](docs/screenshots/05-events-catalog.png) |
 
-| My Bookings History | Admin Event Management |
+| Event Details & Group/Student Pricing | My Bookings & Refund Policy |
 |---|---|
-| ![My Bookings](docs/screenshots/03-my-bookings.png) | ![Admin Dashboard](docs/screenshots/04-admin-dashboard.png) |
+| ![Event Details Booking](docs/screenshots/02-event-details-booking.png) | ![My Bookings](docs/screenshots/03-my-bookings.png) |
+
+| My Account & Refund Wallet | Admin Event Management |
+|---|---|
+| ![My Account Wallet](docs/screenshots/06-my-account.png) | ![Admin Dashboard](docs/screenshots/04-admin-dashboard.png) |
 
 ---
 

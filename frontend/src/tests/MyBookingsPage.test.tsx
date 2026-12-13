@@ -89,6 +89,9 @@ describe('MyBookingsPage', () => {
 
     expect(await screen.findByText('Future Concert')).toBeInTheDocument();
     expect(screen.getByText('Completed Meetup')).toBeInTheDocument();
+    expect(screen.getByText('80% Refund · 20% Cancellation Fee')).toBeInTheDocument();
+    expect(screen.getByText('50% Refund · 50% Cancellation Fee')).toBeInTheDocument();
+    expect(screen.getByText('30% Refund · 70% Cancellation Fee')).toBeInTheDocument();
 
     // Only 1 cancel button should be rendered (for the upcoming confirmed booking)
     const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i });

@@ -120,5 +120,21 @@ describe('Authentication API (/api/auth)', () => {
       expect(response.status).toBe(401);
       expect(response.body.error.code).toBe('UNAUTHORIZED');
     });
+
+    it('allows demo123 username alias to sign in as demo123@eventhub.local', async () => {
+      await request(app).post('/api/auth/register').send({
+        name: 'Demo User',
+        email: 'demo123@eventhub.local',
+        password: 'pass@123',
+      });
+
+      const response = await request(app).post('/api/auth/login').send({
+        email: 'demo123',
+        password: 'pass@123',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body.user.email).toBe('demo123@eventhub.local');
+    });
   });
 });

@@ -9,8 +9,8 @@
 
 | Layer | Runner | Suites | Tests Passed | Failures | Lint | Build |
 |---|---|---:|---:|---:|---|---|
-| Backend API & Domain | Jest + Supertest (real PostgreSQL) | 5 | 36 | 0 | ESLint Pass | `tsc` Pass |
-| Frontend UI | Vitest + React Testing Library | 5 | 10 | 0 | ESLint Pass | `vite build` Pass |
+| Backend API & Domain | Jest + Supertest (real PostgreSQL) | 6 | 38 | 0 | ESLint Pass | `tsc` Pass |
+| Frontend UI | Vitest + React Testing Library | 6 | 12 | 0 | ESLint Pass | `vite build` Pass |
 | Live Full-Stack E2E | Browser UI against local API + DB | 1 flow | All steps verified | 0 | — | — |
 
 ---

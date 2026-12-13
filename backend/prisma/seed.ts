@@ -37,6 +37,18 @@ async function main(): Promise<void> {
     },
   });
 
+  const demoPasswordHash = await bcrypt.hash('pass@123', 10);
+  await prisma.user.upsert({
+    where: { email: 'demo123@eventhub.local' },
+    update: { passwordHash: demoPasswordHash },
+    create: {
+      name: 'Demo User (demo123)',
+      email: 'demo123@eventhub.local',
+      passwordHash: demoPasswordHash,
+      role: Role.USER,
+    },
+  });
+
   const existingEvents = await prisma.event.count();
   if (existingEvents === 0) {
     const now = Date.now();

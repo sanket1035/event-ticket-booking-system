@@ -10,6 +10,7 @@ export interface PublicUser {
   name: string;
   email: string;
   role: Role;
+  walletBalance: string;
   createdAt: Date;
 }
 
@@ -24,6 +25,7 @@ function toPublicUser(user: User): PublicUser {
     name: user.name,
     email: user.email,
     role: user.role,
+    walletBalance: user.walletBalance.toString(),
     createdAt: user.createdAt,
   };
 }
@@ -58,7 +60,9 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<AuthResult> {
-    const normalizedEmail = input.email.toLowerCase();
+    const rawIdentifier = input.email.trim().toLowerCase();
+    const normalizedEmail =
+      rawIdentifier === 'demo123' ? 'demo123@eventhub.local' : rawIdentifier;
     const user = await this.repository.findByEmail(normalizedEmail);
 
     if (!user) {

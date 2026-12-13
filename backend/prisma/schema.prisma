@@ -19,14 +19,15 @@ enum BookingStatus {
 }
 
 model User {
-  id           String    @id @default(uuid())
-  name         String
-  email        String    @unique
-  passwordHash String    @map("password_hash")
-  role         Role      @default(USER)
-  bookings     Booking[]
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  role          Role      @default(USER)
+  walletBalance Decimal   @default(0) @map("wallet_balance") @db.Decimal(10, 2)
+  bookings      Booking[]
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -53,15 +54,17 @@ model Event {
 }
 
 model Booking {
-  id          String        @id @default(uuid())
-  userId      String        @map("user_id")
-  eventId     String        @map("event_id")
-  quantity    Int
-  unitPrice   Decimal       @map("unit_price") @db.Decimal(10, 2)
-  totalPrice  Decimal       @map("total_price") @db.Decimal(10, 2)
-  status      BookingStatus @default(CONFIRMED)
-  bookedAt    DateTime      @default(now()) @map("booked_at")
-  cancelledAt DateTime?     @map("cancelled_at")
+  id              String        @id @default(uuid())
+  userId          String        @map("user_id")
+  eventId         String        @map("event_id")
+  quantity        Int
+  unitPrice       Decimal       @map("unit_price") @db.Decimal(10, 2)
+  totalPrice      Decimal       @map("total_price") @db.Decimal(10, 2)
+  refundAmount    Decimal       @default(0) @map("refund_amount") @db.Decimal(10, 2)
+  cancellationFee Decimal       @default(0) @map("cancellation_fee") @db.Decimal(10, 2)
+  status          BookingStatus @default(CONFIRMED)
+  bookedAt        DateTime      @default(now()) @map("booked_at")
+  cancelledAt     DateTime?     @map("cancelled_at")
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
   event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
